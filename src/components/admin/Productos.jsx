@@ -11,12 +11,13 @@ export function Productos() {
     stock: '',
     imagen: ''
   });
+  const [editingId, setEditingId] = useState(null);
 
   const manejarImagen = (e) => {
     const archivo = e.target.files[0];
     if (archivo) {
       const lector = new FileReader();
-      lector.onloadend = () => {
+      lector.onloadend = () => {File
         setNuevoProducto({ ...nuevoProducto, imagen: lector.result });
       };
       lector.readAsDataURL(archivo);
@@ -28,6 +29,23 @@ export function Productos() {
 
     if (!nuevoProducto.nombre || !nuevoProducto.precio) {
       alert('Completa los campos requeridos');
+      return;
+    }
+
+    // Si estamos editando, actualizamos el producto existente
+    if (editingId) {
+      const actualizado = {
+        id: editingId,
+        nombre: nuevoProducto.nombre,
+        descripcion: nuevoProducto.descripcion,
+        precio: parseFloat(nuevoProducto.precio),
+        stock: parseInt(nuevoProducto.stock) || 0,
+        imagen: nuevoProducto.imagen || null
+      };
+
+      setProductos(productos.map((p) => (p.id === editingId ? actualizado : p)));
+      setEditingId(null);
+      setNuevoProducto({ nombre: '', descripcion: '', precio: '', stock: '', imagen: '' });
       return;
     }
 
@@ -48,6 +66,24 @@ export function Productos() {
     if (window.confirm('¿Eliminar este producto?')) {
       setProductos(productos.filter((p) => p.id !== id));
     }
+  };
+
+  const iniciarEdicion = (producto) => {
+    setEditingId(producto.id);
+    setNuevoProducto({
+      nombre: producto.nombre || '',
+      descripcion: producto.descripcion || '',
+      precio: producto.precio !== undefined && producto.precio !== null ? String(producto.precio) : '',
+      stock: producto.stock !== undefined && producto.stock !== null ? String(producto.stock) : '',
+      imagen: producto.imagen || ''
+    });
+    // opcional: scroll a formulario o foco
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const cancelarEdicion = () => {
+    setEditingId(null);
+    setNuevoProducto({ nombre: '', descripcion: '', precio: '', stock: '', imagen: '' });
   };
 
   return (
@@ -113,8 +149,17 @@ export function Productos() {
             type="submit"
             className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded font-semibold transition"
           >
-            Agregar Producto
+            {editingId ? 'Actualizar Producto' : 'Agregar Producto'}
           </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={cancelarEdicion}
+              className="ml-3 bg-gray-600 hover:bg-gray-700 text-white px-4 py-3 rounded font-semibold transition"
+            >
+              Cancelar
+            </button>
+          )}
         </form>
       </div>
 
@@ -131,15 +176,23 @@ export function Productos() {
             )}
             <h4 className="text-xl font-bold text-white mb-2">{producto.nombre}</h4>
             <p className="text-gray-400 mb-2">{producto.descripcion}</p>
-            <p className="text-green-400 font-bold mb-2">${producto.precio.toFixed(2)}</p>
+            <p className="text-green-400 font-bold mb-2">${(Number(producto.precio) || 0).toFixed(2)}</p>
             <p className="text-gray-400 mb-4">Stock: {producto.stock}</p>
-            <button
-              onClick={() => eliminarProducto(producto.id)}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition w-full flex items-center justify-center space-x-2"
-            >
-              <Trash2 size={18} />
-              <span>Eliminar</span>
-            </button>
+            <div className="flex space-x-2">
+              <button
+                onClick={() => iniciarEdicion(producto)}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex-1 font-semibold"
+              >
+                Editar
+              </button>
+              <button
+                onClick={() => eliminarProducto(producto.id)}
+                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex-1 flex items-center justify-center space-x-2"
+              >
+                <Trash2 size={18} />
+                <span>Eliminar</span>
+              </button>
+            </div>
           </div>
         ))}
       </div>

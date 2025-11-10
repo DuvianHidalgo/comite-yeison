@@ -51,7 +51,7 @@ export function Register() {
             className="w-full p-3 bg-gray-700 text-white rounded border border-gray-600 focus:border-blue-500 focus:outline-none"
           >
             <option value="cliente">Cliente</option>
-            <option value="admin">Administrador</option>
+            {/* <option value="admin">Administrador</option> */}
           </select>
           <button
             type="submit"
